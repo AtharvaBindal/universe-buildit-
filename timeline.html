@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Timeline</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --bg: #18181b; /* Matches your Card BG */
+            --lines: #27272a;
+            --text: #a1a1aa;
+            --accent: #8B5CF6;
+            --secondary: #10B981;
+            --danger: #EF4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            overflow-y: auto; /* Allow scrolling inside iframe */
+            scrollbar-width: thin;
+            scrollbar-color: #444 var(--bg);
+        }
+
+        /* The Grid Container */
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 60px 1fr; /* Time Column | Event Column */
+            position: relative;
+            padding-top: 20px;
+            padding-bottom: 50px;
+        }
+
+        /* Time Labels (Left Side) */
+        .time-label {
+            height: 60px; /* 1 hour = 60px height */
+            text-align: right;
+            padding-right: 15px;
+            font-size: 0.75rem;
+            color: var(--text);
+            position: relative;
+            top: -10px; /* Align text with grid line */
+        }
+
+        /* Grid Lines (Right Side) */
+        .grid-column {
+            position: relative;
+            border-left: 1px solid var(--lines);
+        }
+
+        .hour-slot {
+            height: 60px; /* Must match time-label height */
+            border-bottom: 1px solid var(--lines);
+            box-sizing: border-box;
+        }
+
+        /* Event Blocks */
+        .event {
+            position: absolute;
+            left: 5px;
+            right: 10px;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-left: 4px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: 0.2s;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .event:hover { transform: scale(1.02); z-index: 10; }
+        
+        .event-title { font-weight: 700; margin-bottom: 2px; }
+        .event-time { font-size: 0.75rem; opacity: 0.8; }
+        .bunk-tag { 
+            position: absolute; top: 8px; right: 8px; 
+            font-size: 0.7rem; font-weight: bold; 
+            background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;
+        }
+
+        /* Specific Colors */
+        .class-lec { background: rgba(139, 92, 246, 0.2); border-color: var(--accent); }
+        .class-lab { background: rgba(16, 185, 129, 0.2); border-color: var(--secondary); }
+        .class-club { background: rgba(245, 158, 11, 0.2); border-color: #F59E0B; }
+
+        /* Current Time Line */
+        .current-time-line {
+            position: absolute;
+            left: 0; right: 0;
+            border-top: 2px solid var(--danger);
+            z-index: 20;
+            pointer-events: none;
+        }
+        .current-time-dot {
+            position: absolute; left: -6px; top: -5px;
+            width: 10px; height: 10px; background: var(--danger);
+            border-radius: 50%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calendar-container">
+        
+        <div class="time-column">
+            <div class="time-label">08:00</div>
+            <div class="time-label">09:00</div>
+            <div class="time-label">10:00</div>
+            <div class="time-label">11:00</div>
+            <div class="time-label">12:00</div>
+            <div class="time-label">13:00</div>
+            <div class="time-label">14:00</div>
+            <div class="time-label">15:00</div>
+            <div class="time-label">16:00</div>
+            <div class="time-label">17:00</div>
+            <div class="time-label">18:00</div>
+            <div class="time-label">19:00</div>
+            <div class="time-label">20:00</div>
+        </div>
+
+        <div class="grid-column" id="gridCol">
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+            <div class="hour-slot"></div>
+
+            <div class="current-time-line" id="nowLine">
+                <div class="current-time-dot"></div>
+            </div>
+
+            <div class="event class-lec" style="top: 120px; height: 90px;">
+                <div class="event-title">Computer Networks</div>
+                <div class="event-time">10:00 - 11:30 • Room 302</div>
+                <div class="bunk-tag" style="color: #ef4444;">No Bunk</div>
+            </div>
+
+            <div class="event" style="top: 300px; height: 60px; background: #222; border: 1px dashed #444;">
+                <div class="event-title" style="color:#888;">Lunch Break</div>
+            </div>
+
+            <div class="event class-lab" style="top: 360px; height: 120px;">
+                <div class="event-title">Data Structures Lab</div>
+                <div class="event-time">02:00 - 04:00 • Lab 4</div>
+                <div class="bunk-tag" style="color: #10B981;">Safe</div>
+            </div>
+
+            <div class="event class-club" style="top: 540px; height: 90px;">
+                <div class="event-title">Music Club Jam</div>
+                <div class="event-time">05:00 - 06:30 • Audi</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Feature: Auto-update Red Line to show current time
+        function updateTimeLine() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+
+            // Grid starts at 8:00 AM
+            const startHour = 8;
+            const pixelsPerHour = 60;
+
+            // Calculate position
+            if (hours >= startHour && hours <= 20) {
+                const totalMinutes = ((hours - startHour) * 60) + minutes;
+                document.getElementById('nowLine').style.top = totalMinutes + "px";
+            } else {
+                document.getElementById('nowLine').style.display = "none";
+            }
+        }
+
+        // Run immediately and then every minute
+        updateTimeLine();
+        setInterval(updateTimeLine, 60000);
+    </script>
+</body>
+</html>

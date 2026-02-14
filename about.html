@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | About Us</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --card-bg: #18181b;
+            --primary: #8B5CF6;
+            --secondary: #10B981;
+            --accent: #06B6D4;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- NEW: VERTICAL PURPLE GLOW --- */
+        .center-beam {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 100vh;
+            /* Full viewport height */
+            /* Vertical gradient that fades at top/bottom */
+            /* Massive blur to create the "glow" merging effect */
+            background: linear-gradient(to right, transparent, rgba(139, 92, 246, 0.4), transparent);
+            background: linear-gradient(to left, transparent, rgba(139, 92, 246, 0.4), transparent);
+            box-shadow: 0 0 150px 50px rgba(139, 92, 246, 0.15);
+            z-index: -1;
+            /* Behind everything */
+            pointer-events: none;
+        }
+
+        /* --- NEW: CURSOR LIGHT BLUE GLOW --- */
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 600px;
+            height: 600px;
+            /* Light Blue Radial Gradient */
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.12), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            /* Just above background, below content */
+            transform: translate(-50%, -50%);
+            /* Smooth movement handled by JS */
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(9, 9, 11, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .logo-container {
+            height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 100%;
+            width: auto;
+            filter: contrast(1.5) brightness(1.2);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 30px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            text-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            border: 2px solid var(--primary);
+            background-image: url('atharva.jpeg');
+            background-size: cover;
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            text-align: center;
+            padding: 100px 20px 60px;
+            position: relative;
+            /* overflow: hidden; Removed to allow beam to shine through */
+        }
+
+        /* Existing Hero Glow (kept as a subtle layer) */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1), transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-title span {
+            color: var(--primary);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* --- MISSION / PROBLEM SECTION --- */
+        .content-block {
+            max-width: 1100px;
+            margin: 0 auto 100px;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .block-text h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .block-text h2 span {
+            color: var(--accent);
+        }
+
+        .block-text p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        .block-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.1), transparent 70%);
+            border-radius: 20px;
+            border: 1px dashed rgba(6, 182, 212, 0.3);
+        }
+
+        .block-visual i {
+            font-size: 8rem;
+            color: var(--accent);
+            opacity: 0.8;
+            filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.4));
+        }
+
+        /* --- TEAM SECTION TITLE --- */
+        .team-title-wrapper {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .team-title-wrapper h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .team-title-wrapper p {
+            color: var(--text-muted);
+        }
+
+        /* --- INTERACTIVE TEAM CONTAINER --- */
+        .team-container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto 100px;
+            height: 550px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .member-card {
+            position: relative;
+            height: 100%;
+            width: 220px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .member-img {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: top center;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.6s ease;
+            filter: grayscale(100%);
+            position: relative;
+            z-index: 2;
+        }
+
+        .member-card:not(.active):hover .member-img {
+            filter: grayscale(0%);
+            border-color: var(--role-color);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--glow-color);
+        }
+
+        /* Active State */
+        .member-card.active {
+            width: 1000px;
+            background: rgba(24, 24, 27, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px;
+            cursor: default;
+            justify-content: flex-start;
+            backdrop-filter: blur(20px);
+        }
+
+        .member-card.active .member-img {
+            width: 350px;
+            height: 350px;
+            border-radius: 20px;
+            filter: grayscale(0%);
+            border-color: var(--role-color);
+            margin-right: 50px;
+        }
+
+        .member-card.inactive {
+            width: 0;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+        }
+
+        /* Text Content */
+        .member-details {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: 0.4s ease 0.2s;
+            max-width: 500px;
+            display: none;
+        }
+
+        .member-card.active .member-details {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .details-role {
+            color: var(--role-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            display: block;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .details-name {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .details-bio {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 1rem;
+            min-height: 100px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background: var(--role-color);
+            animation: blink 1s infinite;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .member-card.active .close-btn {
+            opacity: 1;
+        }
+
+        .member-card.active .close-btn:hover {
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #18181b;
+            padding: 60px 40px 140px 40px;
+            margin-top: 80px;
+            border-top: 1px solid #27272a;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .footer-section i {
+            width: 20px;
+            margin-right: 5px;
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #27272a;
+            color: #555;
+            font-size: 0.8rem;
+        }
+
+        @media(max-width: 900px) {
+            .content-block {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .team-container {
+                flex-direction: column;
+                height: auto;
+                gap: 20px;
+            }
+
+            .member-card {
+                width: 100%;
+                height: 200px;
+            }
+
+            .member-card.active {
+                width: 100%;
+                height: auto;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .member-card.active .member-img {
+                margin: 0 0 20px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="center-beam"></div>
+
+    <div id="cursor-glow"></div>
+
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="UniVerse Logo" class="logo-img">
+        </div>
+        <nav class="header-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="about.html" class="nav-link active">About Us</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </nav>
+        <div class="user-profile" onclick="window.location.href='profile.html'">
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <div class="hero-section">
+        <h1 class="hero-title">Connecting the<br><span>Campus Dots</span></h1>
+        <p class="hero-subtitle">UniVerse is the central nervous system for Manipal University Jaipur. Bridging the gap
+            between academic grind, social life, and creative chaos.</p>
+    </div>
+
+    <div class="content-block">
+        <div class="block-text">
+            <h2>The Chaos at the Start <br><span>& The Order We Built</span></h2>
+            <p><strong>The Problem:</strong> It started with a simple frustration: <em>missing out.</em> Important
+                workshops were lost in WhatsApp spam, event posters were ignored on walls, and finding a team for a
+                hackathon felt like a lottery. We realized our campus was hyper-connected digitally but functionally
+                disconnected.</p>
+            <p><strong>The Solution:</strong> UniVerse was built to stop the noise. It aggregates every aspect of
+                student life—attendance tracking, event discovery, skill sharing, and club management—into a single,
+                real-time dashboard. We don't just display information; we create context for your campus journey.</p>
+        </div>
+        <div class="block-visual">
+            <i class="fas fa-network-wired"></i>
+        </div>
+    </div>
+
+    <div class="team-title-wrapper">
+        <h2>Meet the Creators</h2>
+        <p>The minds behind the code.</p>
+    </div>
+
+    <div class="team-container">
+
+
+
+        <div class="member-card" onclick="activateMember(this)"
+            style="--role-color: #8B5CF6; --glow-color: rgba(139, 92, 246, 0.4);">
+            <div class="member-img" style="background-image: url('atharva.jpeg');"></div>
+            <div class="member-details">
+                <i class="fas fa-times close-btn" onclick="event.stopPropagation(); resetTeam();"></i>
+                <span class="details-role">UI/UX DESIGNER</span>
+                <h2 class="details-name">Atharva Bindal</h2>
+                <div class="details-bio"
+                    data-text="The Visual Architect. Responsible for the 'UniVerse Dark' aesthetic, designing intuitive user journeys, and crafting the seamless interactions that define the platform's feel.">
+                </div>
+                <div style="margin-top:20px; display:flex; gap:15px;">
+                    <i class="fab fa-github" style="font-size:1.5rem; color:#888;"></i>
+                    <i class="fab fa-dribbble" style="font-size:1.5rem; color:#888;"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="member-card" onclick="activateMember(this)"
+            style="--role-color: #10B981; --glow-color: rgba(16, 185, 129, 0.4);">
+            <div class="member-img" style="background-image: url('sarthak.jpeg');"></div>
+            <div class="member-details">
+                <i class="fas fa-times close-btn" onclick="event.stopPropagation(); resetTeam();"></i>
+                <span class="details-role">BACKEND HANDLER</span>
+                <h2 class="details-name">Sarthak</h2>
+                <div class="details-bio"
+                    data-text="The Systems Engineer. Building the robust server-side logic, managing database integrity for user data, and ensuring API responses are fast, secure, and reliable.">
+                </div>
+                <div style="margin-top:20px; display:flex; gap:15px;"><i class="fab fa-github"
+                        style="font-size:1.5rem; color:#888;"></i></div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Created By</h4>
+                <p><i class="fas fa-user-circle"></i> Atharva Bindal</p>
+                <a href="mailto:bindalatharva4357@gmail.com"><i class="fas fa-envelope"></i>
+                    bindalatharva4357@gmail.com</a>
+                <p>Student • Developer • Designer</p>
+            </div>
+            <div class="footer-section">
+                <h4>Location</h4>
+                <p><i class="fas fa-university"></i> Manipal University Jaipur</p>
+                <p>Dehmi Kalan, Off Jaipur-Ajmer Expressway</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=Manipal+University+Jaipur" target="_blank"
+                    style="color: var(--primary);">
+                    <i class="fas fa-map-marker-alt"></i> See on Map
+                </a>
+            </div>
+            <div class="footer-section">
+                <h4>UniVerse</h4>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact Support</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">© 2026 UniVerse. All rights reserved. Built with <i class="fas fa-heart"
+                style="color: var(--primary);"></i> by Atharva.</div>
+    </footer>
+
+    <script>
+        // --- 3. CURSOR GLOW SCRIPT ---
+        const glow = document.getElementById('cursor-glow');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateGlow() {
+            // Smooth "Lerp" movement
+            const speed = 0.15;
+            cursorX += (mouseX - cursorX) * speed;
+            cursorY += (mouseY - cursorY) * speed;
+
+            glow.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
+            requestAnimationFrame(animateGlow);
+        }
+        animateGlow();
+
+        // --- TEAM SLIDER LOGIC ---
+        let typingTimeout;
+
+        function activateMember(selectedCard) {
+            if (selectedCard.classList.contains('active')) return;
+
+            const allCards = document.querySelectorAll('.member-card');
+
+            allCards.forEach(card => {
+                if (card === selectedCard) {
+                    card.classList.remove('inactive');
+                    card.classList.add('active');
+                    const bioEl = card.querySelector('.details-bio');
+                    startTyping(bioEl);
+                } else {
+                    card.classList.remove('active');
+                    card.classList.add('inactive');
+                }
+            });
+        }
+
+        function resetTeam() {
+            const allCards = document.querySelectorAll('.member-card');
+            allCards.forEach(card => {
+                card.classList.remove('active', 'inactive');
+                const bioEl = card.querySelector('.details-bio');
+                bioEl.innerHTML = '';
+            });
+            clearTimeout(typingTimeout);
+        }
+
+        function startTyping(element) {
+            const fullText = element.getAttribute('data-text');
+            element.innerHTML = '<span class="cursor">|</span>';
+            let i = 0;
+            clearTimeout(typingTimeout);
+
+            function typeChar() {
+                if (i < fullText.length) {
+                    element.innerHTML = fullText.substring(0, i + 1) + '<span class="cursor">|</span>';
+                    i++;
+                    let speed = Math.floor(Math.random() * 20) + 10;
+                    typingTimeout = setTimeout(typeChar, speed);
+                } else {
+                    element.innerHTML = fullText;
+                }
+            }
+            typeChar();
+        }
+    </script>
+</body>
+
+</html>

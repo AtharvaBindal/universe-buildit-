@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Messages</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --sidebar-bg: #121214;
+            --chat-bg: #000000;
+            --border: #27272a;
+            --text: #ffffff;
+            --primary: #8B5CF6;
+            --market-gold: #F59E0B; /* For Night Market */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 380px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .back-btn {
+            text-decoration: none; color: #a1a1aa; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 8px; transition: 0.2s;
+        }
+        .back-btn:hover { color: white; }
+
+        .chat-list { flex: 1; overflow-y: auto; }
+
+        /* CHAT ITEM STYLING */
+        .chat-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 15px 20px; cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: 0.2s;
+        }
+        .chat-item:hover, .chat-item.active { background: #1e1e20; }
+
+        /* Avatar Container handles the badges and shapes */
+        .avatar-box {
+            position: relative;
+            width: 50px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Standard User Avatar */
+        .user-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #333; }
+
+        /* --- 1. NIGHT MARKET SYMBOL (Symbol at Edge) --- */
+        .market-badge {
+            position: absolute;
+            bottom: -2px; right: -2px;
+            background: var(--market-gold);
+            color: black;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem;
+            border: 2px solid var(--sidebar-bg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* --- 2. CLUB STYLING (Color & Symbol) --- */
+        .club-avatar {
+            width: 100%; height: 100%;
+            border-radius: 14px; /* Squircle for clubs */
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- 3. BLOCK STYLING --- */
+        .block-avatar {
+            width: 100%; height: 100%; border-radius: 8px;
+            background: #27272a; color: #a1a1aa;
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+        }
+
+        /* Text Info */
+        .chat-info { flex: 1; }
+        .chat-name { font-weight: 600; font-size: 1rem; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+        .chat-tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: #333; color: #ccc; font-weight: normal; }
+        .last-msg { font-size: 0.8rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+        
+        .chat-meta { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .time { font-size: 0.7rem; color: #666; }
+        .unread { background: var(--primary); color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; font-weight: bold; }
+
+        /* --- MAIN CHAT WINDOW --- */
+        .chat-window {
+            flex: 1; background: var(--chat-bg); display: flex; flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 15px 30px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 15px; background: rgba(18, 18, 20, 0.9);
+        }
+        
+        .messages { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        
+        .msg { max-width: 70%; padding: 12px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.4; }
+        .sent { align-self: flex-end; background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+        .received { align-self: flex-start; background: #27272a; color: #ddd; border-bottom-left-radius: 4px; }
+
+        .input-area {
+            padding: 20px; border-top: 1px solid var(--border); background: var(--sidebar-bg);
+            display: flex; gap: 15px;
+        }
+        .msg-box { flex: 1; background: #27272a; border: none; padding: 12px 20px; border-radius: 50px; color: white; outline: none; }
+        .send-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); border: none; color: white; cursor: pointer; }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <h3>Messages</h3>
+        </div>
+
+        <div class="chat-list">
+            
+            <div class="chat-item active" onclick="openChat('Rahul (Seller)', 'Is the bike still available?', 'market')">
+                <div class="avatar-box">
+                    <img src="https://i.pravatar.cc/150?img=12" class="user-img">
+                    <div class="market-badge"><i class="fas fa-shopping-bag"></i></div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Rahul (Seller) <span class="chat-tag" style="color:var(--market-gold);">Market</span></div>
+                    <div class="last-msg">Yes, you can check it out at 5pm.</div>
+                </div>
+                <div class="chat-meta">
+                    <span class="time">10:45 AM</span>
+                    <span class="unread">1</span>
+                </div>
+            </div>
+
+            <div class="chat-item" onclick="openChat('Music Club', 'Jam session tonight?', 'club-music')">
+                <div class="avatar-box">
+                    <div class="club-avatar" style="background: #E11D48;">
+                        <i class="fas fa-guitar"></i>
+                    </div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Music Club</div>
+                    <div class="last-msg">Drummer needed for tonight's gig!</div>
+                </div>
+                <div class="chat-meta"><span class="time">09:30 AM</span></div>
+            </div>
+
+            <div class="chat-item" onclick="openChat('Tech Society', 'Server code updated.', 'club-tech')">
+                <div class="avatar-box">
+                    <div class="club-avatar" style="background: #2563EB;">
+                        <i class="fas fa-code"></i>
+                    </div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Tech Society</div>
+                    <div class="last-msg">Hackathon registration link is live.</div>
+                </div>
+                <div class="chat-meta"><span class="time">Yesterday</span></div>
+            </div>
+
+            <div class="chat-item" onclick="openChat('Hostel Block A', 'Water cooler fixed?', 'block')">
+                <div class="avatar-box">
+                    <div class="block-avatar"><i class="fas fa-building"></i></div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Hostel Block A</div>
+                    <div class="last-msg">Warden is coming for rounds.</div>
+                </div>
+                <div class="chat-meta"><span class="time">Yesterday</span></div>
+            </div>
+
+            <div class="chat-item" onclick="openChat('Sneha', 'See you at library', 'friend')">
+                <div class="avatar-box">
+                    <img src="https://i.pravatar.cc/150?img=33" class="user-img">
+                    <div class="market-badge" style="background: #10B981; width:12px; height:12px; bottom: 0; right: 0; border: 2px solid #121214;"></div>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Sneha</div>
+                    <div class="last-msg">See you at the library.</div>
+                </div>
+                <div class="chat-meta"><span class="time">Mon</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="chat-window">
+        <div class="chat-header">
+            <div class="avatar-box" id="headerIcon">
+                <img src="https://i.pravatar.cc/150?img=12" class="user-img">
+            </div>
+            <div>
+                <h3 id="headerName">Rahul (Seller)</h3>
+                <span style="font-size: 0.8rem; color: #888;">Online</span>
+            </div>
+        </div>
+
+        <div class="messages" id="msgArea">
+            <div class="msg received">Is the bike still available?</div>
+            <div class="msg sent">Yes, it is. The price is fixed at 1500 pts though.</div>
+            <div class="msg received">Okay, can I see it today?</div>
+            <div class="msg sent">Yes, you can check it out at 5pm near Block A.</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="msg-box" placeholder="Type a message...">
+            <button class="send-btn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        function openChat(name, lastMsg, type) {
+            // Update Name
+            document.getElementById('headerName').innerText = name;
+            
+            // Update Icon based on type
+            const iconBox = document.getElementById('headerIcon');
+            
+            if (type === 'market') {
+                iconBox.innerHTML = `
+                    <img src="https://i.pravatar.cc/150?img=12" class="user-img">
+                    <div class="market-badge"><i class="fas fa-shopping-bag"></i></div>
+                `;
+            } else if (type === 'club-music') {
+                iconBox.innerHTML = `<div class="club-avatar" style="background: #E11D48;"><i class="fas fa-guitar"></i></div>`;
+            } else if (type === 'club-tech') {
+                iconBox.innerHTML = `<div class="club-avatar" style="background: #2563EB;"><i class="fas fa-code"></i></div>`;
+            } else if (type === 'block') {
+                iconBox.innerHTML = `<div class="block-avatar"><i class="fas fa-building"></i></div>`;
+            } else {
+                iconBox.innerHTML = `<img src="https://i.pravatar.cc/150?img=33" class="user-img">`;
+            }
+
+            // Clear dummy messages and show context
+            const msgArea = document.getElementById('msgArea');
+            msgArea.innerHTML = `
+                <div style="text-align:center; color:#444; margin-bottom:20px; font-size:0.8rem;">
+                    This is the start of your conversation with ${name}
+                </div>
+                <div class="msg received">${lastMsg}</div>
+            `;
+        }
+    </script>
+</body>
+</html>

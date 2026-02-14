@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Customizable Hub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --card-bg: #18181b;
+            --primary: #8B5CF6;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --accent: #06B6D4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            user-select: none;
+        }
+
+        html,
+        body {
+            background-color: #09090b;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding-bottom: 0;
+        }
+
+        /* --- CUSTOM PIXEL CURSORS --- */
+        /* --- CUSTOM PIXEL CURSORS --- */
+
+        /* 1. Default Arrow for the whole page */
+        body {
+            /* Note: If the cursor doesn't show, your image is likely too big. 
+       Resize 'cursor-arrow.png' to 32x32 pixels.
+    */
+            cursor: url('cursor-arrow.png') 0 0, auto;
+        }
+
+        /* 2. Hand Pointer for ALL clickable elements */
+        a,
+        button,
+        .tile,
+        .nav-item,
+        .control-btn,
+        .action-btn,
+        .result-item,
+        .spotlight-btn,
+        .friend-row,
+        /* Added: So friends list shows hand */
+        .resize-handle,
+        /* Added: For resize corner */
+        .close-btn,
+        /* Added: For modal close */
+        .nav-link {
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(9, 9, 11, 0.9);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .logo-container {
+            position: relative;
+            height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 100%;
+            width: auto;
+            display: block;
+            filter: contrast(1.5) brightness(1.2);
+        }
+
+        .logo-gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #6366f1);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 30px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            text-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        @media(max-width: 768px) {
+            .header-nav {
+                display: none;
+            }
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            border: 2px solid var(--primary);
+            background-image: url('atharva.jpeg');
+            background-size: cover;
+        }
+
+        /* SCROLLING MARQUEE */
+        .marquee-container {
+            position: fixed;
+            top: 40%;
+            left: 0;
+            width: 100%;
+            transform: translateY(-50%) rotate(-5deg);
+            white-space: nowrap;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--primary);
+            animation: scroll-text 30s linear infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .marquee-container2 {
+            position: fixed;
+            top: 40%;
+            left: 0;
+            width: 100%;
+            transform: translateY(-50%) rotate(10deg);
+            white-space: nowrap;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .marquee-content2 {
+            display: inline-block;
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--primary);
+            animation: scroll-text 30s linear infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes scroll-text {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* GRID CONTAINER */
+        .grid-container {
+            display: grid;
+            justify-content: center;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-auto-flow: dense;
+            grid-auto-rows: 300px;
+            gap: 40px;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            transition: 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tile {
+            border-radius: 24px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 5px solid transparent;
+            background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box, radial-gradient(600px circle at var(--x, 0px) var(--y, 0px), rgba(139, 92, 246, 0.6), transparent 40%) border-box;
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+        }
+
+        body:not(.edit-mode) .tile:hover {
+            transform: scale(1.02) translateY(-4px);
+            z-index: 5;
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        .tile::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(255, 255, 255, 0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tile:hover::before {
+            opacity: 1;
+        }
+
+        .tile.wide {
+            grid-column: span 2;
+        }
+
+        .tile.tall {
+            grid-row: span 2;
+        }
+
+        .tile.big {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        @media(max-width: 768px) {
+
+            .tile.wide,
+            .tile.big {
+                grid-column: span 1 !important;
+            }
+
+            .grid-container {
+                gap: 15px;
+                padding: 15px;
+            }
+        }
+
+        /* TILE INTERNALS */
+        .tile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .tile-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+        }
+
+        .tile-icon {
+            width: 32px;
+            height: 32px;
+            background: #27272a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .skill-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .skill-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .friend-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .map-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            background-image: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            position: relative;
+        }
+
+        /* EDIT MODE */
+        body.edit-mode .tile {
+            cursor: grab;
+            border: 1px dashed #555;
+            animation: wiggle 0.4s infinite alternate;
+            background: var(--card-bg);
+        }
+
+        body.edit-mode .tile:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            z-index: 10;
+            border-color: var(--primary);
+        }
+
+        body.edit-mode .tile-content {
+            pointer-events: none;
+        }
+
+        @keyframes wiggle {
+            0% {
+                transform: rotate(-0.5deg);
+            }
+
+            100% {
+                transform: rotate(0.5deg);
+            }
+        }
+
+        .resize-handle {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+            z-index: 20;
+        }
+
+        body.edit-mode .resize-handle {
+            display: flex;
+        }
+
+        /* --- NEW CONTENT SECTIONS CSS --- */
+        .content-section {
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .spotlight-banner {
+            background: linear-gradient(135deg, rgba(24, 24, 27, 0.9), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .spotlight-text h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .spotlight-text h2 span {
+            color: var(--primary);
+        }
+
+        .spotlight-text p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            max-width: 600px;
+        }
+
+        .spotlight-tag {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 15px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .spotlight-btn {
+            padding: 12px 30px;
+            background: white;
+            color: black;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .spotlight-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s;
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .news-date {
+            font-size: 0.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .news-excerpt {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* FOOTER STYLES */
+        footer {
+            background: #18181b;
+            padding: 60px 40px 140px 40px;
+            margin-top: 80px;
+            border-top: 1px solid #27272a;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .footer-section i {
+            width: 20px;
+            margin-right: 5px;
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #27272a;
+            color: #555;
+            font-size: 0.8rem;
+        }
+
+        /* BOTTOM BAR */
+        .bottom-container {
+            position: fixed;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 40px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .left-controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: white;
+            transition: 0.2s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid transparent;
+            background: linear-gradient(#27272a, #27272a) padding-box, radial-gradient(150px circle at var(--x, 0px) var(--y, 0px), rgba(139, 92, 246, 0.8), transparent 80%) border-box;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .control-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .nav-bar {
+            pointer-events: auto;
+            padding: 10px 30px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid transparent;
+            background: linear-gradient(rgba(24, 24, 27, 0.95), rgba(24, 24, 27, 0.95)) padding-box, radial-gradient(300px circle at var(--x, 0px) var(--y, 0px), rgba(139, 92, 246, 0.6), transparent 60%) border-box;
+            backdrop-filter: blur(15px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+
+        .nav-item:hover {
+            color: white;
+            transform: translateY(-3px) scale(1.1);
+        }
+
+        .action-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: white;
+            margin-top: -30px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            cursor: url('cursor-pointer.png') 0 0, pointer;
+            transition: 0.3s;
+            border: 3px solid #09090b;
+            background: linear-gradient(var(--primary), var(--primary)) padding-box, radial-gradient(100px circle at var(--x, 0px) var(--y, 0px), white, transparent 60%) border-box;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="UniVerse Logo" class="logo-img">
+            <div class="logo-gradient-overlay"></div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="about.html" class="nav-link">About Us</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="user-profile" onclick="window.location.href='profile.html'">
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            #BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4
+        </div>
+    </div>
+    <div class="marquee-container2">
+        <div class="marquee-content2">
+            #BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4#BUILDIT#HACKATHON#FANTASTIC4
+        </div>
+    </div>
+
+    <div class="grid-container" id="grid">
+        <div class="tile big" id="t1">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-map"></i></div> Campus Spotlight
+                </span></div>
+            <div class="tile-content" style="flex:1; display:flex; flex-direction:column;">
+                <div class="map-bg">
+                    <div
+                        style="position: absolute; bottom: 15px; left: 15px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 10px; backdrop-filter: blur(5px);">
+                        <h3 style="color: white; margin-bottom: 5px;">Music Fest 2024</h3>
+                        <p style="color: #ccc; font-size: 0.9rem;">Main Ground • 6:00 PM</p>
+                    </div>
+                </div>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile tall" id="t2">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-hashtag"></i></div> Featured Post
+                </span></div>
+            <div class="tile-content">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><img
+                        src="https://i.pravatar.cc/150?img=32" style="width:30px; height:30px; border-radius:50%;">
+                    <div style="font-weight:600; font-size:0.9rem;">Photography Club</div>
+                </div>
+                <div
+                    style="height: 180px; background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=400&q=80'); background-size: cover; border-radius: 12px; margin-bottom: 10px;">
+                </div>
+                <p style="font-size: 0.85rem; color: #ccc;">Capture the moment! Join us for the sunset workshop today.
+                </p>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t3" onclick="if(!isEditMode) window.location.href='skills.html'">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-chalkboard-teacher"></i></div> Skill Share
+                </span></div>
+            <div class="tile-content">
+                <div class="skill-row">
+                    <div class="skill-icon"><i class="fas fa-guitar" style="color: #F59E0B;"></i></div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">Guitar Lessons</div>
+                        <div style="font-size: 0.75rem; color: #888;">Beginner • 200 Pts</div>
+                    </div>
+                </div>
+                <div class="skill-row">
+                    <div class="skill-icon"><i class="fas fa-mitten" style="color: #EC4899;"></i></div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">Crochet 101</div>
+                        <div style="font-size: 0.75rem; color: #888;">Workshop • 150 Pts</div>
+                    </div>
+                </div>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t4" onclick="if(!isEditMode) window.location.href='market.html'">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-store"></i></div> Night Market
+                </span></div>
+            <div class="tile-content">
+                <div
+                    style="height: 120px; background-image: url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80'); background-size: cover; border-radius: 12px; position: relative;">
+                    <div
+                        style="position: absolute; bottom: 0; width: 100%; padding: 8px; background: linear-gradient(transparent, black);">
+                        <div style="color: white; font-weight: bold; font-size: 0.9rem;">Mountain Bike</div>
+                        <div style="color: gold; font-size: 0.7rem;">1500 Points</div>
+                    </div>
+                </div>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t5" onclick="if(!isEditMode) window.location.href='timetable_full.html'">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-clock"></i></div> Timetable
+                </span></div>
+            <div class="tile-content">Loading...</div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t6">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-user-clock"></i></div> Bunks
+                </span></div>
+            <div class="tile-content">
+                <div class="list-item"><span>Networks</span><span class="bunk-badge danger">ATTEND!</span></div>
+                <div class="list-item"><span>Algorithms</span><span class="bunk-badge safe">Safe (+2)</span></div>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t7" onclick="if(!isEditMode) window.location.href='friends.html'">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-map-marker-alt"></i></div> Friends
+                </span></div>
+            <div class="tile-content">Loading...</div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t8" onclick="if(!isEditMode) window.location.href='club.html'">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-bullhorn"></i></div> Club Feed
+                </span></div>
+            <div class="tile-content">
+                <div style="background: #27272a; border-radius: 10px; padding: 10px; margin-bottom: 10px;">
+                    <span style="font-size:0.85rem; font-weight:bold; color: #F59E0B;">Tech Society</span>
+                    <p style="font-size:0.8rem; color:#ccc;">Hackathon registration closes tonight.</p>
+                </div>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+
+        <div class="tile" id="t9">
+            <div class="tile-header"><span class="tile-title">
+                    <div class="tile-icon"><i class="fas fa-user-secret"></i></div> Anon Chat
+                </span><i class="fas fa-lock" style="color: var(--danger);"></i></div>
+            <div class="tile-content" style="text-align: center; margin-top: 10px;"><i class="fas fa-fingerprint"
+                    style="font-size: 2.5rem; color: #333;"></i>
+                <h4 style="color: #555; margin-top: 5px;">Locked</h4>
+            </div>
+            <div class="resize-handle" onclick="event.stopPropagation(); cycleSize(this.parentElement)"><i
+                    class="fas fa-expand-arrows-alt"></i></div>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="section-title"><i class="fas fa-rocket" style="color: var(--accent);"></i> Featured Startup</div>
+        <div class="spotlight-banner">
+            <div class="spotlight-text">
+                <span class="spotlight-tag">★ BuildIt'26</span>
+                <h2>INTRODUCING <span>UNIVERSE</span></h2>
+                <p>Where ideas meet execution. Proudly presenting our startup at BuildIt '26 — redefining how campus
+                    innovation turns into real-world impact.</p>
+                <a href="#" class="spotlight-btn">View Pitch Deck <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div
+                style="font-size: 8rem; color: rgba(255,255,255,0.05); transform: rotate(-15deg); position: absolute; right: -20px;">
+                BuildIt</div>
+            <i class="fas fa-network-wired" style="font-size: 6rem; color: var(--primary); opacity: 0.8;"></i>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="section-title"><i class="fas fa-newspaper" style="color: var(--secondary);"></i> Campus Updates
+        </div>
+        <div class="news-grid">
+            <div class="news-card">
+                <span class="news-date">TODAY • 10:00 AM</span>
+                <div class="news-title">Mid-Term Schedule Released</div>
+                <div class="news-excerpt">The tentative dates for the Spring semester mid-terms are out. Check your
+                    portal for conflicts.</div>
+            </div>
+            <div class="news-card">
+                <span class="news-date">YESTERDAY</span>
+                <div class="news-title">Cafeteria: New Menu</div>
+                <div class="news-excerpt">The main cafeteria has added a new "Healthy Bowls" section starting this
+                    Monday.</div>
+            </div>
+            <div class="news-card">
+                <span class="news-date">2 DAYS AGO</span>
+                <div class="news-title">Lost ID Card found in Library</div>
+                <div class="news-excerpt">A blue lanyard ID card was submitted to the security desk. Please claim it if
+                    it's yours.</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Created By</h4>
+                <p><i class="fas fa-user-circle"></i> Atharva Bindal</p>
+                <a href="mailto:bindalatharva4357@gmail.com"><i class="fas fa-envelope"></i>
+                    bindalatharva4357@gmail.com</a>
+                <p>Student • Developer • Designer</p>
+            </div>
+            <div class="footer-section">
+                <h4>Location</h4>
+                <p><i class="fas fa-university"></i> Manipal University Jaipur</p>
+                <p>Dehmi Kalan, Off Jaipur-Ajmer Expressway</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=Manipal+University+Jaipur" target="_blank"
+                    style="color: var(--primary);">
+                    <i class="fas fa-map-marker-alt"></i> See on Map
+                </a>
+            </div>
+            <div class="footer-section">
+                <h4>UniVerse</h4>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact Support</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 UniVerse. All rights reserved. Built with <i class="fas fa-heart" style="color: var(--primary);"></i>
+            by Atharva.
+        </div>
+    </footer>
+
+    <div class="bottom-container">
+        <div class="left-controls">
+            <div class="control-btn" id="editBtn" onclick="toggleEditMode()"><i class="fas fa-pen"></i> Edit</div>
+            <div class="control-btn" onclick="shuffleSizes()"><i class="fas fa-random"></i></div>
+        </div>
+        <div class="nav-bar">
+            <div class="nav-item" onclick="window.location.href='chat.html'"><i
+                    class="fas fa-comment-dots"></i><span>Chat</span></div>
+            <div class="nav-item" onclick="window.location.href='trip.html'"><i
+                    class="fas fa-plane"></i><span>Trip</span></div>
+            <div class="nav-item" onclick="window.location.href='club.html'"><i
+                    class="fas fa-users"></i><span>Club</span></div>
+            <div class="action-btn"><i class="fas fa-plus"></i></div>
+            <div class="nav-item" onclick="window.location.href='friends.html'"><i
+                    class="fas fa-search"></i><span>Friends</span></div>
+            <div class="nav-item"><i class="fas fa-stream"></i><span>Feed</span></div>
+            <div class="nav-item" onclick="window.location.href='profile.html'"><i
+                    class="fas fa-user-circle"></i><span>Profile</span></div>
+        </div>
+        <div style="width: 100px;"></div>
+    </div>
+
+    <script>
+        /* ----- P5.js Interactive Background ----- */
+        let cols, rows;
+        let spacing = 30;
+        let size = [];
+        let scl = 0.08;
+
+        function setup() {
+            let cnv = createCanvas(windowWidth, windowHeight);
+            cnv.style('position', 'fixed');
+            cnv.style('top', '0');
+            cnv.style('left', '0');
+            cnv.style('z-index', '0');
+            cols = floor(width / spacing) + 1; rows = floor(height / spacing) + 1;
+            rectMode(CENTER);
+        }
+
+        function draw() {
+            background(9, 9, 11);
+            for (let i = 0; i < cols; i++) {
+                size[i] = [];
+                for (let j = 0; j < rows; j++) {
+                    let d = dist(mouseX, mouseY, i * spacing, j * spacing);
+                    size[i][j] = (d * scl);
+                    if (size[i][j] > spacing * 0.9) size[i][j] = spacing * 0.9;
+                    noStroke();
+                    fill(39, 39, 42);
+                    rect(spacing / 2 + i * spacing, spacing / 2 + j * spacing, size[i][j], size[i][j], 4);
+                }
+            }
+        }
+        function windowResized() { resizeCanvas(windowWidth, windowHeight); cols = floor(width / spacing) + 1; rows = floor(height / spacing) + 1; }
+
+        /* ----- SPOTLIGHT BORDER LOGIC ----- */
+        document.addEventListener('mousemove', (e) => {
+            const interactiveElements = document.querySelectorAll('.tile, .control-btn, .nav-bar, .action-btn');
+            interactiveElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty('--x', `${e.clientX - rect.left}px`);
+                el.style.setProperty('--y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        /* ----- APP LOGIC ----- */
+        const API_URL = "http://localhost:5000/api";
+        const grid = document.getElementById('grid');
+        const editBtn = document.getElementById('editBtn');
+        let isEditMode = false;
+        let dragSrcEl = null;
+
+        function saveLayout() {
+            const tiles = document.querySelectorAll('.tile');
+            const layout = [];
+            tiles.forEach(tile => {
+                let sizeClass = '';
+                if (tile.classList.contains('wide')) sizeClass = 'wide';
+                if (tile.classList.contains('tall')) sizeClass = 'tall';
+                if (tile.classList.contains('big')) sizeClass = 'big';
+                layout.push({ id: tile.id, size: sizeClass });
+            });
+            localStorage.setItem('universeLayout', JSON.stringify(layout));
+        }
+
+        function loadLayout() {
+            const savedLayout = JSON.parse(localStorage.getItem('universeLayout'));
+            if (!savedLayout) return;
+            const currentTiles = Array.from(document.querySelectorAll('.tile'));
+            const tileMap = {};
+            currentTiles.forEach(tile => { if (tile.id) tileMap[tile.id] = tile; });
+            savedLayout.forEach(item => {
+                const tile = tileMap[item.id];
+                if (tile) {
+                    tile.classList.remove('wide', 'tall', 'big');
+                    if (item.size) tile.classList.add(item.size);
+                    grid.appendChild(tile);
+                }
+            });
+        }
+        loadLayout();
+
+        async function loadData() {
+            try {
+                const resTime = await fetch(`${API_URL}/timetable`);
+                const dataTime = await resTime.json();
+                const containerTime = document.querySelector('#t5 .tile-content');
+                containerTime.innerHTML = '';
+                dataTime.forEach(item => { containerTime.innerHTML += `<div class="list-item"><div><div style="font-weight: 600;">${item.time}</div><div style="font-size: 0.8rem; color: #888;">${item.subject}</div></div><div style="font-size: 0.8rem; color: #666;">${item.room}</div></div>`; });
+
+                const resFriends = await fetch(`${API_URL}/friends`);
+                const dataFriends = await resFriends.json();
+                const containerFriends = document.querySelector('#t7 .tile-content');
+                containerFriends.innerHTML = '';
+                dataFriends.forEach(friend => { containerFriends.innerHTML += `<div class="friend-row"><div style="width:30px; height:30px; border-radius:50%; background:#444;"></div><div style="flex:1;"><div style="font-size:0.9rem; font-weight:600;">${friend.name}</div><div style="font-size:0.75rem; color:#888;">${friend.location}</div></div><div class="status-dot" style="background:${friend.color};"></div></div>`; });
+            } catch (error) { console.error("Server Offline"); }
+        }
+        window.addEventListener('DOMContentLoaded', loadData);
+
+        function shuffleSizes() {
+            const tiles = document.querySelectorAll('.tile');
+            const sizes = ['', '', '', 'wide', 'wide', 'tall', 'big'];
+            tiles.forEach(tile => {
+                tile.classList.remove('wide', 'tall', 'big');
+                const randomSize = sizes[Math.floor(Math.random() * sizes.length)];
+                if (randomSize) tile.classList.add(randomSize);
+            });
+            saveLayout();
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            if (isEditMode) { document.body.classList.add('edit-mode'); editBtn.classList.add('active'); editBtn.innerHTML = '<i class="fas fa-check"></i> Done'; enableDrag(); }
+            else { document.body.classList.remove('edit-mode'); editBtn.classList.remove('active'); editBtn.innerHTML = '<i class="fas fa-pen"></i> Edit'; disableDrag(); }
+        }
+
+        function cycleSize(tile) {
+            if (tile.classList.contains('wide')) { tile.classList.remove('wide'); tile.classList.add('tall'); }
+            else if (tile.classList.contains('tall')) { tile.classList.remove('tall'); tile.classList.add('big'); }
+            else if (tile.classList.contains('big')) { tile.classList.remove('big'); }
+            else { tile.classList.add('wide'); }
+            saveLayout();
+        }
+
+        function handleDragStart(e) { if (!isEditMode) { e.preventDefault(); return; } this.style.opacity = '0.4'; dragSrcEl = this; e.dataTransfer.effectAllowed = 'move'; }
+        function handleDragOver(e) { if (e.preventDefault) e.preventDefault(); return false; }
+        function handleDrop(e) {
+            if (e.stopPropagation) e.stopPropagation();
+            if (dragSrcEl !== this) { grid.insertBefore(dragSrcEl, this); saveLayout(); }
+            return false;
+        }
+        function handleDragEnd(e) { this.style.opacity = '1'; }
+
+        function enableDrag() { document.querySelectorAll('.tile').forEach(item => { item.setAttribute('draggable', 'true'); item.addEventListener('dragstart', handleDragStart); item.addEventListener('dragover', handleDragOver); item.addEventListener('drop', handleDrop); item.addEventListener('dragend', handleDragEnd); }); }
+        function disableDrag() { document.querySelectorAll('.tile').forEach(item => { item.setAttribute('draggable', 'false'); let clone = item.cloneNode(true); item.parentNode.replaceChild(clone, item); clone.querySelector('.resize-handle').onclick = function (e) { e.stopPropagation(); cycleSize(clone); }; }); }
+    </script>
+</body>
+
+</html>

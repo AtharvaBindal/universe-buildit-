@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Weekly Schedule</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --header-bg: #18181b;
+            --line: #27272a;
+            --text: #ffffff;
+            --text-muted: #a1a1aa;
+            --primary: #8B5CF6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Prevent body scroll, we scroll grid instead */
+        }
+
+        /* --- HEADER --- */
+        .top-bar {
+            background: var(--header-bg);
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: #27272a; border: 1px solid #333; color: white;
+            padding: 8px 15px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; font-weight: 600;
+            text-decoration: none;
+        }
+        .back-btn:hover { background: #333; }
+
+        /* --- GRID CONTAINER --- */
+        .schedule-wrapper {
+            flex: 1;
+            overflow: auto; /* Allow scrolling */
+            position: relative;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 60px repeat(5, 1fr); /* Time column + 5 Days */
+            grid-template-rows: 40px repeat(11, 80px); /* Header row + 11 Hours (8AM-7PM) */
+            min-width: 800px; /* Ensure horizontal scroll on small screens */
+        }
+
+        /* --- HEADERS (Days) --- */
+        .day-header {
+            background: var(--bg);
+            position: sticky; top: 0; z-index: 10;
+            border-bottom: 1px solid var(--line);
+            border-left: 1px solid var(--line);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 700;
+        }
+        .day-header span { font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+        
+        /* Highlight Today */
+        .day-header.today { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        /* --- TIME COLUMN --- */
+        .time-slot {
+            text-align: right;
+            padding-right: 10px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            transform: translateY(-8px); /* Align text with grid line */
+        }
+
+        /* --- GRID CELLS --- */
+        .grid-cell {
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            position: relative;
+        }
+        
+        /* --- CLASS BLOCKS --- */
+        .class-block {
+            position: absolute;
+            left: 5px; right: 5px;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            overflow: hidden;
+            border-left: 4px solid rgba(255,255,255,0.4);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .class-block:hover { transform: scale(1.02); z-index: 20; }
+        
+        .class-title { font-weight: 700; display: block; margin-bottom: 4px; }
+        .class-room { font-size: 0.75rem; opacity: 0.8; }
+        .bunk-status {
+            position: absolute; top: 8px; right: 8px;
+            font-size: 0.7rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 4px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Colors */
+        .bg-purple { background: rgba(139, 92, 246, 0.2); border-color: #8B5CF6; color: #ddd6fe; }
+        .bg-green { background: rgba(16, 185, 129, 0.2); border-color: #10B981; color: #d1fae5; }
+        .bg-orange { background: rgba(249, 115, 22, 0.2); border-color: #F97316; color: #ffedd5; }
+        .bg-red { background: rgba(239, 68, 68, 0.2); border-color: #EF4444; color: #fee2e2; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h2>Weekly Schedule</h2>
+        <div style="width: 100px;"></div> </div>
+
+    <div class="schedule-wrapper">
+        <div class="schedule-grid">
+
+            <div style="position: sticky; top:0; left:0; z-index:20; background:var(--bg);"></div> <div class="day-header">Mon <span>23</span></div>
+            <div class="day-header">Tue <span>24</span></div>
+            <div class="day-header today">Wed <span>25</span></div>
+            <div class="day-header">Thu <span>26</span></div>
+            <div class="day-header">Fri <span>27</span></div>
+
+            <div class="time-slot">08:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">09:00</div>
+            <div class="grid-cell">
+                <div class="class-block bg-purple" style="top: 0; height: 100%;">
+                    <span class="class-title">Maths</span>
+                    <span class="class-room">Room 101</span>
+                </div>
+            </div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">10:00</div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell">
+                <div class="class-block bg-green" style="top: 0; height: 200%;">
+                    <span class="class-title">Physics Lab</span>
+                    <span class="class-room">Lab 3</span>
+                    <div class="bunk-status" style="color: #10B981;">Safe</div>
+                </div>
+            </div>
+            <div class="grid-cell">
+                <div class="class-block bg-red" style="top: 0; height: 100%;">
+                    <span class="class-title">Networks</span>
+                    <span class="class-room">Room 302</span>
+                    <div class="bunk-status" style="color: #EF4444;">No!</div>
+                </div>
+            </div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">11:00</div>
+            <div class="grid-cell"></div><div class="grid-cell" style="border:none;"></div> <div class="grid-cell"></div>
+            <div class="grid-cell">
+                <div class="class-block bg-purple" style="top: 0; height: 100%;">
+                    <span class="class-title">History</span>
+                    <span class="class-room">Audi B</span>
+                </div>
+            </div>
+            <div class="grid-cell"></div>
+
+            <div class="time-slot">12:00</div>
+            <div class="grid-cell" style="background: rgba(255,255,255,0.03);"></div>
+            <div class="grid-cell" style="background: rgba(255,255,255,0.03);"></div>
+            <div class="grid-cell" style="background: rgba(255,255,255,0.03);"></div>
+            <div class="grid-cell" style="background: rgba(255,255,255,0.03);"></div>
+            <div class="grid-cell" style="background: rgba(255,255,255,0.03);"></div>
+
+            <div class="time-slot">13:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">14:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell">
+                <div class="class-block bg-orange" style="top: 0; height: 100%;">
+                    <span class="class-title">Data Struct</span>
+                    <span class="class-room">Lab 4</span>
+                </div>
+            </div>
+            <div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">15:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">16:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+            <div class="time-slot">17:00</div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Clubs</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --card-bg: #18181b;
+            --primary: #8B5CF6;
+            --secondary: #3B82F6;
+            --accent: #06B6D4;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* UI ELEMENTS */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .logo-container {
+            position: relative;
+            height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 100%;
+            width: auto;
+            display: block;
+            filter: contrast(1.5) brightness(1.2);
+        }
+
+        .logo-gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #6366f1);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 30px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            text-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            border: 2px solid var(--primary);
+            background-image: url('atharva.jpeg');
+            background-size: cover;
+        }
+
+        .container {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #27272a;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            border-radius: 8px;
+        }
+
+        .tab:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab.active {
+            color: white;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            transform: translate(-50%, -50%);
+            filter: blur(50px);
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- CLUB GRID --- */
+        .club-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 100px;
+            align-items: center;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 1200px) {
+            .club-grid {
+                grid-template-columns: 1fr;
+                gap: 80px;
+            }
+        }
+
+        .club-wrapper {
+            position: relative;
+            width: 100%;
+            z-index: 1;
+            perspective: 1000px;
+        }
+
+        .club-card {
+            background: #18181b;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            /* IMPORTANT: Ensure card covers the icons initially */
+            overflow: visible;
+            /* NEW HEIGHT: 1.2x (approx 520px) */
+            min-height: 520px;
+        }
+
+        .club-wrapper:hover .club-card {
+            transform: scale(1.02);
+            border-color: var(--card-color);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 30px var(--card-glow);
+        }
+
+        /* --- THE BIG GLOBAL TYPEWRITER --- */
+        #global-desc-container {
+            margin-top: 60px;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        #global-typewriter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            max-width: 900px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 2rem;
+            background: var(--primary);
+            margin-left: 5px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+
+        /* --- FLOATING ICONS (PEEKING BOUNDARY) --- */
+        .floating-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .float-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            /* Start hidden dead center */
+            transform: translate(-50%, -50%) scale(0.2);
+            font-size: 1.6rem;
+            color: var(--card-color);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .club-wrapper:hover .float-icon {
+            opacity: 1;
+            text-shadow: 0 0 10px var(--card-glow);
+        }
+
+        /* --- COORDINATES (Calibrated for 520px Height) --- 
+           Math: Half Height = 260px. Half Width ~ 180px.
+           We add ~30px extra to "peek" out.
+        */
+
+        /* TOP EDGE (9 Icons) -> Target Y: -280px */
+        .club-wrapper:hover .i-top {
+            top: -0px;
+            transform: translate(-0px, -50px);
+        }
+
+        .i-top:nth-child(1) {
+            left: 5%;
+        }
+
+        .i-top:nth-child(2) {
+            left: 16%;
+        }
+
+        .i-top:nth-child(3) {
+            left: 27%;
+        }
+
+        .i-top:nth-child(4) {
+            left: 38%;
+        }
+
+        .i-top:nth-child(5) {
+            left: 50%;
+        }
+
+        .i-top:nth-child(6) {
+            left: 62%;
+        }
+
+        .i-top:nth-child(7) {
+            left: 73%;
+        }
+
+        .i-top:nth-child(8) {
+            left: 84%;
+        }
+
+        .i-top:nth-child(9) {
+            left: 95%;
+        }
+
+        /* BOTTOM EDGE (9 Icons) -> Target Y: +280px */
+        .club-wrapper:hover .i-bottom {
+            top: auto;
+            bottom: -0px;
+            transform: translate(-50%, 50px);
+        }
+
+        .i-bottom:nth-child(10) {
+            left: 5%;
+        }
+
+        .i-bottom:nth-child(11) {
+            left: 16%;
+        }
+
+        .i-bottom:nth-child(12) {
+            left: 27%;
+        }
+
+        .i-bottom:nth-child(13) {
+            left: 38%;
+        }
+
+        .i-bottom:nth-child(14) {
+            left: 50%;
+        }
+
+        .i-bottom:nth-child(15) {
+            left: 62%;
+        }
+
+        .i-bottom:nth-child(16) {
+            left: 73%;
+        }
+
+        .i-bottom:nth-child(17) {
+            left: 84%;
+        }
+
+        .i-bottom:nth-child(18) {
+            left: 95%;
+        }
+
+        /* LEFT EDGE (7 Icons) -> Target X: -200px */
+        .club-wrapper:hover .i-left {
+            left: -0px;
+            transform: translate(-50px, -50%);
+        }
+
+        .i-left:nth-child(19) {
+            top: 10%;
+        }
+
+        .i-left:nth-child(20) {
+            top: 23%;
+        }
+
+        .i-left:nth-child(21) {
+            top: 36%;
+        }
+
+        .i-left:nth-child(22) {
+            top: 50%;
+        }
+
+        .i-left:nth-child(23) {
+            top: 64%;
+        }
+
+        .i-left:nth-child(24) {
+            top: 77%;
+        }
+
+        .i-left:nth-child(25) {
+            top: 90%;
+        }
+
+        /* RIGHT EDGE (7 Icons) -> Target X: +200px */
+        .club-wrapper:hover .i-right {
+            left: auto;
+            right: -30px;
+            transform: translate(20px, -50%);
+        }
+
+        .i-right:nth-child(26) {
+            top: 10%;
+        }
+
+        .i-right:nth-child(27) {
+            top: 23%;
+        }
+
+        .i-right:nth-child(28) {
+            top: 36%;
+        }
+
+        .i-right:nth-child(29) {
+            top: 50%;
+        }
+
+        .i-right:nth-child(30) {
+            top: 64%;
+        }
+
+        .i-right:nth-child(31) {
+            top: 77%;
+        }
+
+        .i-right:nth-child(32) {
+            top: 90%;
+        }
+
+
+        /* Inner Styles */
+        .club-banner {
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border-radius: 24px 24px 0 0;
+        }
+
+        .club-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent, #18181b);
+        }
+
+        .club-logo-wrapper {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            background: #09090b;
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #18181b;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            font-size: 2.5rem;
+            color: white;
+            z-index: 20;
+        }
+
+        .club-body {
+            padding: 60px 25px 40px;
+            text-align: center;
+            background: #18181b;
+            border-radius: 0 0 24px 24px;
+            position: relative;
+            z-index: 11;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .club-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .join-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 20;
+            margin-top: auto;
+        }
+
+        .join-btn:hover {
+            background: var(--card-color);
+            border-color: var(--card-color);
+            box-shadow: 0 0 20px var(--card-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard */
+        .section-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        .request-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .action-btn {
+            padding: 6px 15px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        @media(max-width: 768px) {
+            .header-nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cursor-glow"></div>
+
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="UniVerse Logo" class="logo-img">
+            <div class="logo-gradient-overlay"></div>
+        </div>
+        <nav class="header-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="about.html" class="nav-link">About Us</a>
+            <a href="club.html" class="nav-link active">Clubs</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </nav>
+        <div class="user-profile" onclick="window.location.href='profile.html'">
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('explore', this)">Explore Clubs</div>
+            <div class="tab" onclick="switchTab('dashboard', this)">My Dashboard</div>
+        </div>
+
+        <div id="explore" class="section-content active">
+            <div class="club-grid">
+
+                <div class="club-wrapper"
+                    onmouseenter="startTyping('IEEE Student Branch: Advancing technology for humanity. Join our specialized workshops on robotics, circuit design, and AI integration to build the future.')"
+                    onmouseleave="clearTyping()"
+                    style="--card-color: var(--secondary); --card-glow: rgba(59, 130, 246, 0.4);">
+
+                    <div class="floating-icons">
+                        <i class="fas fa-microchip float-icon i-top"></i> <i class="fas fa-bolt float-icon i-top"></i>
+                        <i class="fas fa-satellite-dish float-icon i-top"></i> <i
+                            class="fas fa-plug float-icon i-top"></i> <i class="fas fa-server float-icon i-top"></i> <i
+                            class="fas fa-network-wired float-icon i-top"></i> <i
+                            class="fas fa-atom float-icon i-top"></i> <i
+                            class="fas fa-broadcast-tower float-icon i-top"></i> <i
+                            class="fas fa-rss float-icon i-top"></i>
+                        <i class="fas fa-car-battery float-icon i-bottom"></i> <i
+                            class="fas fa-robot float-icon i-bottom"></i> <i
+                            class="fas fa-wave-square float-icon i-bottom"></i> <i
+                            class="fas fa-solar-panel float-icon i-bottom"></i> <i
+                            class="fas fa-wifi float-icon i-bottom"></i> <i
+                            class="fas fa-battery-full float-icon i-bottom"></i> <i
+                            class="fas fa-memory float-icon i-bottom"></i> <i
+                            class="fas fa-sim-card float-icon i-bottom"></i> <i
+                            class="fas fa-laptop float-icon i-bottom"></i>
+                        <i class="fas fa-charging-station float-icon i-left"></i><i
+                            class="fas fa-charging-station float-icon i-left"></i> <i
+                            class="fas fa-lightbulb float-icon i-left"></i> <i
+                            class="fas fa-power-off float-icon i-left"></i> <i
+                            class="fas fa-signal float-icon i-left"></i> <i class="fas fa-hdd float-icon i-left"></i> <i
+                            class="fas fa-tv float-icon i-left"></i> <i class="fas fa-satellite float-icon i-left"></i>
+                        <i class="fas fa-magnet float-icon i-right"></i><i class="fas fa-magnet float-icon i-right"></i>
+                        <i class="fas fa-cogs float-icon i-right"></i> <i class="fas fa-wrench float-icon i-right"></i>
+                        <i class="fas fa-fan float-icon i-right"></i> <i class="fas fa-video float-icon i-right"></i> <i
+                            class="fas fa-mobile-alt float-icon i-right"></i> <i
+                            class="fas fa-mouse float-icon i-right"></i>
+                    </div>
+
+                    <div class="club-card">
+                        <div class="club-banner" style="background-image: linear-gradient(45deg, #1e3a8a, #172554);">
+                        </div>
+                        <div class="club-logo-wrapper"><i class="fas fa-broadcast-tower"
+                                style="color: var(--secondary);"></i></div>
+                        <div class="club-body">
+                            <div class="club-name">IEEE Student Branch</div>
+                            <button class="join-btn">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="club-wrapper"
+                    onmouseenter="startTyping('BuildIt Club: The official maker community. Build, ship, and innovate with like-minded creators. Let\'s build the future!')"
+                    onmouseleave="clearTyping()"
+                    style="--card-color: var(--primary); --card-glow: rgba(139, 92, 246, 0.5);">
+
+                    <div class="floating-icons">
+                        <i class="fas fa-tools float-icon i-top"></i> <i
+                            class="fas fa-pencil-ruler float-icon i-top"></i> <i
+                            class="fas fa-layer-group float-icon i-top"></i> <i
+                            class="fas fa-hammer float-icon i-top"></i> <i
+                            class="fas fa-puzzle-piece float-icon i-top"></i> <i
+                            class="fas fa-lightbulb float-icon i-top"></i> <i
+                            class="fas fa-drafting-compass float-icon i-top"></i> <i
+                            class="fas fa-rocket float-icon i-top"></i> <i class="fas fa-cogs float-icon i-top"></i>
+                        <i class="fas fa-heart float-icon i-bottom"></i> <i
+                            class="fas fa-trophy float-icon i-bottom"></i> <i
+                            class="fas fa-fire float-icon i-bottom"></i> <i
+                            class="fas fa-meteor float-icon i-bottom"></i> <i
+                            class="fas fa-crosshairs float-icon i-bottom"></i> <i
+                            class="fas fa-bomb float-icon i-bottom"></i> <i
+                            class="fas fa-skull-crossbones float-icon i-bottom"></i> <i
+                            class="fas fa-star float-icon i-bottom"></i> <i class="fas fa-bolt float-icon i-bottom"></i>
+                        <i class="fas fa-dragon float-icon i-left"></i> <i
+                            class="fas fa-hat-wizard float-icon i-left"></i> <i
+                            class="fas fa-dungeon float-icon i-left"></i> <i class="fas fa-crown float-icon i-left"></i>
+                        <i class="fas fa-shield-alt float-icon i-left"></i> <i
+                            class="fas fa-fist-raised float-icon i-left"></i> <i
+                            class="fas fa-magic float-icon i-left"></i>
+                        <i class="fas fa-dice float-icon i-right"></i> <i class="fas fa-chess float-icon i-right"></i>
+                        <i class="fas fa-gamepad float-icon i-right"></i> <i class="fas fa-play float-icon i-right"></i>
+                        <i class="fas fa-pause float-icon i-right"></i> <i class="fas fa-stop float-icon i-right"></i>
+                        <i class="fas fa-forward float-icon i-right"></i>
+                    </div>
+
+                    <div class="club-card" style="transform: scale(1.05);">
+                        <div class="club-banner"
+                            style="background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80');">
+                        </div>
+                        <div class="club-logo-wrapper"
+                            style="width: 90px; height: 90px; font-size: 2.2rem; border-color: var(--primary); box-shadow: 0 0 25px rgba(139, 92, 246, 0.4);">
+                            <i class="fas fa-tools" style="color: var(--primary);"></i>
+                        </div>
+                        <div class="club-body" style="padding-top: 60px;">
+                            <div class="club-name" style="font-size: 1.8rem;">BuildIt Club</div>
+                            <button class="join-btn"
+                                style="background: var(--primary); border-color: var(--primary);">Join Squad</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="club-wrapper"
+                    onmouseenter="startTyping('ACM Chapter: Code the future. Competitive programming marathons, algorithmic challenges, and open-source contributions for elite developers.')"
+                    onmouseleave="clearTyping()"
+                    style="--card-color: var(--accent); --card-glow: rgba(6, 182, 212, 0.4);">
+
+                    <div class="floating-icons">
+                        <i class="fas fa-code float-icon i-top"></i> <i class="fas fa-terminal float-icon i-top"></i> <i
+                            class="fas fa-laptop-code float-icon i-top"></i> <i
+                            class="fas fa-keyboard float-icon i-top"></i> <i class="fas fa-bug float-icon i-top"></i> <i
+                            class="fas fa-code-branch float-icon i-top"></i> <i
+                            class="fas fa-database float-icon i-top"></i> <i
+                            class="fas fa-folder-open float-icon i-top"></i> <i
+                            class="fas fa-file-alt float-icon i-top"></i>
+                        <i class="fas fa-file-code float-icon i-bottom"></i> <i
+                            class="fas fa-sitemap float-icon i-bottom"></i> <i
+                            class="fas fa-project-diagram float-icon i-bottom"></i> <i
+                            class="fas fa-window-maximize float-icon i-bottom"></i> <i
+                            class="fas fa-microchip float-icon i-bottom"></i> <i
+                            class="fas fa-server float-icon i-bottom"></i> <i
+                            class="fas fa-globe float-icon i-bottom"></i> <i
+                            class="fas fa-cloud float-icon i-bottom"></i> <i
+                            class="fas fa-upload float-icon i-bottom"></i>
+                        <i class="fas fa-wifi float-icon i-left"></i> <i class="fas fa-lock float-icon i-left"></i> <i
+                            class="fas fa-key float-icon i-left"></i> <i
+                            class="fas fa-user-secret float-icon i-left"></i> <i
+                            class="fas fa-fingerprint float-icon i-left"></i> <i
+                            class="fas fa-qrcode float-icon i-left"></i> <i class="fas fa-binary float-icon i-left"></i>
+                        <i class="fas fa-hashtag float-icon i-right"></i> <i class="fas fa-link float-icon i-right"></i>
+                        <i class="fas fa-filter float-icon i-right"></i> <i
+                            class="fas fa-random float-icon i-right"></i> <i
+                            class="fas fa-layer-group float-icon i-right"></i> <i
+                            class="fas fa-stream float-icon i-right"></i> <i
+                            class="fas fa-terminal float-icon i-right"></i>
+                    </div>
+
+                    <div class="club-card">
+                        <div class="club-banner" style="background-image: linear-gradient(45deg, #0e7490, #164e63);">
+                        </div>
+                        <div class="club-logo-wrapper"><i class="fas fa-laptop-code" style="color: var(--accent);"></i>
+                        </div>
+                        <div class="club-body">
+                            <div class="club-name">ACM Chapter</div>
+                            <button class="join-btn">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="global-desc-container">
+            <div id="global-typewriter"></div>
+        </div>
+
+        <div id="dashboard" class="section-content">
+            <div class="admin-card">
+                <h3 style="color: white; margin-bottom: 20px;">Manage BuildIt Club</h3>
+                <div class="request-row">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <img src="https://i.pravatar.cc/150?img=12" style="width:40px; height:40px; border-radius:50%;">
+                        <div>
+                            <div style="color:white; font-weight:600;">Amit Verma</div>
+                            <div style="color:#888; font-size:0.8rem;">Valorant Team Application</div>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="action-btn"
+                            style="background: rgba(16, 185, 129, 0.2); color: #10B981;">Accept</button>
+                        <button class="action-btn"
+                            style="background: rgba(239, 68, 68, 0.2); color: #EF4444;">Decline</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL TYPEWRITER EFFECT ---
+        let typingTimeouts = [];
+        const typeWriterEl = document.getElementById('global-typewriter');
+
+        function startTyping(text) {
+            clearTyping();
+            let i = 0;
+            typeWriterEl.innerHTML = '<span class="cursor">|</span>';
+
+            function typeChar() {
+                if (i < text.length) {
+                    typeWriterEl.innerHTML = text.substring(0, i + 1) + '<span class="cursor">|</span>';
+                    i++;
+                    let speed = Math.floor(Math.random() * 20) + 15;
+                    const t = setTimeout(typeChar, speed);
+                    typingTimeouts.push(t);
+                } else {
+                    typeWriterEl.innerHTML = text;
+                }
+            }
+            typeChar();
+        }
+
+        function clearTyping() {
+            typingTimeouts.forEach(t => clearTimeout(t));
+            typingTimeouts = [];
+            typeWriterEl.innerHTML = "";
+        }
+
+        // --- CURSOR GLOW ---
+        const glow = document.getElementById('cursor-glow');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+        function animateGlow() {
+            const speed = 0.15; cursorX += (mouseX - cursorX) * speed; cursorY += (mouseY - cursorY) * speed;
+            glow.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
+            requestAnimationFrame(animateGlow);
+        }
+        animateGlow();
+
+        // --- TAB SWITCHER ---
+        function switchTab(tabId, tabElement) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tabElement.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

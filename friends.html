@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Find Friends</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --card-bg: #18181b;
+            --text: #ffffff;
+            --primary: #8B5CF6;
+            --secondary: #10B981;
+            --gradient: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            --insta-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 20px 30px;
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; gap: 20px;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .back-btn { text-decoration: none; color: #ccc; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .back-btn:hover { color: white; transform: translateX(-3px); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; width: 100%; }
+
+        /* --- SECTION 1: SEARCH (Glassmorphism) --- */
+        .search-section {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 50px 20px; border-radius: 24px; text-align: center;
+            margin-bottom: 60px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        
+        /* Background Glows */
+        .glow {
+            position: absolute; width: 300px; height: 300px; background: var(--primary);
+            filter: blur(100px); opacity: 0.2; border-radius: 50%; z-index: -1;
+        }
+        .glow-1 { top: -100px; left: -100px; }
+        .glow-2 { bottom: -100px; right: -100px; background: #3B82F6; }
+
+        .insta-icon {
+            font-size: 3.5rem; margin-bottom: 20px;
+            background: var(--insta-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(220, 39, 67, 0.3));
+        }
+
+        .search-wrapper { position: relative; max-width: 500px; margin: 0 auto; }
+        
+        .search-input {
+            width: 100%; padding: 18px 25px 18px 60px;
+            border-radius: 50px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.5); color: white; font-size: 1.1rem; outline: none;
+            transition: 0.3s;
+        }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
+        .search-icon { position: absolute; left: 25px; top: 50%; transform: translateY(-50%); color: #888; font-size: 1.2rem; }
+
+        /* SEARCH RESULT */
+        .search-result { margin-top: 30px; display: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        .result-card {
+            background: #18181b; padding: 15px 25px; border-radius: 16px;
+            display: inline-flex; align-items: center; gap: 20px; text-align: left;
+            border: 1px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* --- SECTION 2: 3D FLOATING GRID --- */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .section-title { font-size: 1.8rem; font-weight: 700; background: linear-gradient(to right, white, #888); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .suggestions-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px;
+            perspective: 1000px; /* Needed for 3D effect */
+        }
+
+        .card-container {
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .float-card {
+            background: var(--card-bg); border-radius: 24px; padding: 30px 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            transition: transform 0.1s ease-out; /* Super fast for tilt */
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden;
+            height: 100%;
+        }
+
+        /* Hover Glow Effect */
+        .float-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(139, 92, 246, 0.15), transparent 70%);
+            opacity: 0; transition: 0.3s;
+        }
+        .card-container:hover .float-card::before { opacity: 1; }
+
+        .story-ring {
+            padding: 3px; border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), #6366f1);
+            margin-bottom: 15px;
+        }
+        .user-avatar {
+            width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+            border: 4px solid var(--card-bg); display: block;
+        }
+
+        .user-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+        .user-handle { font-size: 0.9rem; color: #888; margin-bottom: 20px; }
+
+        .mutual-box {
+            background: rgba(255,255,255,0.03); width: 100%; padding: 12px; border-radius: 12px;
+            font-size: 0.85rem; color: #a1a1aa; margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .mini-avatars { display: flex; padding-left: 10px; }
+        .mini-pic { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--card-bg); margin-left: -10px; }
+
+        .connect-btn {
+            background: white; color: black; border: none; padding: 12px 35px;
+            border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            z-index: 2; position: relative;
+        }
+        .connect-btn:hover {
+            background: var(--primary); color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h3>Social Graph</h3>
+    </div>
+
+    <div class="container">
+
+        <div class="search-section">
+            <div class="glow glow-1"></div>
+            <div class="glow glow-2"></div>
+
+            <i class="fab fa-instagram insta-icon"></i>
+            <h1 style="font-size: 2rem; margin-bottom: 10px;">Find Friends via Insta</h1>
+            <p style="color: #aaa; margin-bottom: 30px;">Sync your social circle. Enter an ID to find their UniVerse profile.</p>
+            
+            <div class="search-wrapper">
+                <i class="fas fa-at search-icon"></i>
+                <input type="text" id="instaInput" class="search-input" placeholder="instagram_username" onkeyup="simulateSearch(this.value)">
+            </div>
+
+            <div id="resultArea" class="search-result">
+                <div class="result-card">
+                    <img src="https://i.pravatar.cc/150?img=12" style="width: 55px; height: 55px; border-radius: 50%;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 1.1rem;">Rohan Das</div>
+                        <div style="color: var(--primary); font-size: 0.9rem;">@Universe_Rohan</div>
+                        <div style="font-size: 0.75rem; color: #666; margin-top: 2px;">
+                            <i class="fab fa-instagram" style="color:#d62976;"></i> Found via <span id="foundId" style="color:white;"></span>
+                        </div>
+                    </div>
+                    <button class="connect-btn" style="padding: 8px 20px; font-size: 0.8rem; margin-left: 10px;">Add</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div class="section-title">Suggested For You</div>
+            <div style="color: #666; font-size: 0.9rem;"><i class="fas fa-sync-alt"></i> Refresh</div>
+        </div>
+
+        <div class="suggestions-grid">
+
+            <div class="card-container" onmousemove="tiltCard(event, this)" onmouseleave="resetCard(this)">
+                <div class="float-card">
+                    <div class="story-ring"><img src="https://i.pravatar.cc/150?img=32" class="user-avatar"></div>
+                    <div class="user-name">Ananya Gupta</div>
+                    <div class="user-handle">@Annie_G</div>
+                    
+                    <div class="mutual-box">
+                        <div class="mini-avatars">
+                            <img src="https://i.pravatar.cc/150?img=33" class="mini-pic">
+                            <img src="https://i.pravatar.cc/150?img=12" class="mini-pic">
+                        </div>
+                        <span>Sneha + 4 Mutuals</span>
+                    </div>
+                    
+                    <button class="connect-btn">Connect</button>
+                </div>
+            </div>
+
+            <div class="card-container" onmousemove="tiltCard(event, this)" onmouseleave="resetCard(this)">
+                <div class="float-card">
+                    <div class="story-ring" style="background: transparent; border: 2px solid #333;"><img src="https://i.pravatar.cc/150?img=59" class="user-avatar"></div>
+                    <div class="user-name">Vikram Singh</div>
+                    <div class="user-handle">@Vicky_Tech</div>
+                    
+                    <div class="mutual-box">
+                        <div class="mini-avatars">
+                            <img src="https://i.pravatar.cc/150?img=11" class="mini-pic">
+                        </div>
+                        <span>Amit is a friend</span>
+                    </div>
+                    
+                    <button class="connect-btn">Connect</button>
+                </div>
+            </div>
+
+            <div class="card-container" onmousemove="tiltCard(event, this)" onmouseleave="resetCard(this)">
+                <div class="float-card">
+                    <div class="story-ring"><img src="https://i.pravatar.cc/150?img=9" class="user-avatar"></div>
+                    <div class="user-name">Priya K.</div>
+                    <div class="user-handle">@Priya_Dance</div>
+                    
+                    <div class="mutual-box">
+                        <div class="mini-avatars">
+                            <img src="https://i.pravatar.cc/150?img=33" class="mini-pic">
+                            <img src="https://i.pravatar.cc/150?img=5" class="mini-pic">
+                            <img src="https://i.pravatar.cc/150?img=8" class="mini-pic">
+                        </div>
+                        <span>12 Mutual Friends</span>
+                    </div>
+                    
+                    <button class="connect-btn">Connect</button>
+                </div>
+            </div>
+
+            <div class="card-container" onmousemove="tiltCard(event, this)" onmouseleave="resetCard(this)">
+                <div class="float-card">
+                    <div class="story-ring" style="background: transparent; border: 2px solid #333;"><img src="https://i.pravatar.cc/150?img=68" class="user-avatar"></div>
+                    <div class="user-name">Arjun Mehta</div>
+                    <div class="user-handle">@ArjunM</div>
+                    
+                    <div class="mutual-box">
+                        <i class="fas fa-map-marker-alt" style="color:var(--primary);"></i>
+                        <span>Hostel Block B (Near You)</span>
+                    </div>
+                    
+                    <button class="connect-btn">Connect</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // 1. SIMULATE SEARCH
+        function simulateSearch(value) {
+            const resultArea = document.getElementById('resultArea');
+            const foundId = document.getElementById('foundId');
+
+            if(value.length > 3) {
+                resultArea.style.display = 'block';
+                foundId.innerText = value;
+            } else {
+                resultArea.style.display = 'none';
+            }
+        }
+
+        // 2. 3D TILT EFFECT (Vanilla JS)
+        function tiltCard(e, container) {
+            const card = container.querySelector('.float-card');
+            const rect = container.getBoundingClientRect();
+            
+            // Calculate mouse position relative to card center
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -10; // Max rotation 10deg
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        }
+
+        function resetCard(container) {
+            const card = container.querySelector('.float-card');
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse | Trip Planner</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --card-bg: #18181b;
+            --text: #ffffff;
+            --primary: #3B82F6; /* Blue for Travel */
+            --accent: #F59E0B;  /* Orange for Fun */
+            --success: #10B981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 20px 30px;
+            background: rgba(24, 24, 27, 0.95);
+            border-bottom: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .back-btn { text-decoration: none; color: #ccc; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        
+        /* MODE SWITCHER (Tabs) */
+        .mode-switch {
+            display: flex; gap: 10px; margin: 20px 30px;
+            background: #27272a; padding: 5px; border-radius: 50px; width: fit-content;
+        }
+        .mode-btn {
+            padding: 10px 25px; border-radius: 40px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+            transition: 0.3s; color: #888;
+        }
+        .mode-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+
+        /* MAIN CONTAINER */
+        .container { padding: 0 30px 40px; max-width: 1000px; margin: 0 auto; }
+
+        /* --- SECTION 1: HANGOUT PLANNER --- */
+        .section-hangout { display: block; animation: fadeIn 0.3s; }
+        
+        .planner-card {
+            background: var(--card-bg); border-radius: 20px; padding: 25px;
+            border: 1px solid #333; margin-bottom: 20px;
+        }
+
+        .input-group { margin-bottom: 20px; }
+        .label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 8px; font-weight: 600; }
+        
+        /* Friend Selector */
+        .friends-grid { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; }
+        .friend-chip {
+            min-width: 80px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+            cursor: pointer; opacity: 0.5; transition: 0.2s;
+        }
+        .friend-chip.selected { opacity: 1; }
+        .friend-chip img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid transparent; }
+        .friend-chip.selected img { border-color: var(--success); box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+
+        /* Budget Slider */
+        .budget-control { display: flex; align-items: center; gap: 15px; }
+        input[type="range"] {
+            flex: 1; height: 6px; border-radius: 5px; background: #333; outline: none; -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 20px; height: 20px; background: var(--primary); border-radius: 50%; cursor: pointer;
+        }
+        .budget-display { font-size: 1.2rem; font-weight: bold; color: var(--success); width: 80px; text-align: right; }
+
+        /* Generate Button */
+        .gen-btn {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: linear-gradient(135deg, var(--primary), #2563EB);
+            color: white; font-weight: bold; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.2s;
+        }
+        .gen-btn:hover { transform: scale(1.02); }
+
+        /* GENERATED ITINERARY (Hidden initially) */
+        #itineraryResult { display: none; margin-top: 30px; border-top: 1px solid #333; padding-top: 20px; }
+        
+        .timeline-item {
+            display: flex; gap: 20px; margin-bottom: 20px; position: relative;
+        }
+        /* Vertical Line */
+        .timeline-item:not(:last-child)::after {
+            content: ''; position: absolute; left: 24px; top: 50px; bottom: -20px; width: 2px; background: #333;
+        }
+
+        .time-icon {
+            width: 50px; height: 50px; border-radius: 12px; background: #222;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+            border: 1px solid #444; z-index: 1;
+        }
+        .plan-details { flex: 1; background: #222; padding: 15px; border-radius: 12px; position: relative; }
+        .plan-price { position: absolute; top: 15px; right: 15px; color: var(--success); font-weight: bold; }
+
+        /* --- SECTION 2: CARPOOL RADAR --- */
+        .section-carpool { display: none; animation: fadeIn 0.3s; }
+
+        .radar-card {
+            background: linear-gradient(145deg, #1e1e24, #121214);
+            border: 1px solid #333; border-radius: 16px; padding: 20px;
+            margin-bottom: 15px; position: relative; overflow: hidden;
+        }
+        .radar-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent);
+        }
+
+        .dest-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .route { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        
+        .seat-info {
+            display: flex; gap: 5px; margin-top: 10px; align-items: center; font-size: 0.85rem; color: #aaa;
+        }
+        .seat-dot { width: 10px; height: 10px; border-radius: 50%; background: #444; }
+        .seat-dot.filled { background: var(--primary); }
+
+        .join-btn {
+            background: rgba(255,255,255,0.1); color: white; border: 1px solid #555;
+            padding: 8px 15px; border-radius: 50px; cursor: pointer; float: right; font-size: 0.8rem;
+        }
+        .join-btn:hover { background: var(--primary); border-color: var(--primary); }
+
+        @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h3>Trip Planner</h3>
+        <div style="width: 80px;"></div>
+    </div>
+
+    <div class="mode-switch">
+        <div class="mode-btn active" onclick="switchMode('hangout')">🍻 Squad Hangout</div>
+        <div class="mode-btn" onclick="switchMode('carpool')">🚕 Vacation Carpool</div>
+    </div>
+
+    <div class="container">
+
+        <div id="hangoutSection" class="section-hangout">
+            <div class="planner-card">
+                <div class="input-group">
+                    <span class="label">WHO IS COMING? (Select Squad)</span>
+                    <div class="friends-grid">
+                        <div class="friend-chip selected" onclick="toggleFriend(this)">
+                            <img src="https://i.pravatar.cc/150?img=11" alt="Me">
+                            <span>Me</span>
+                        </div>
+                        <div class="friend-chip" onclick="toggleFriend(this)">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="Sneha">
+                            <span>Sneha</span>
+                        </div>
+                        <div class="friend-chip" onclick="toggleFriend(this)">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Amit">
+                            <span>Amit</span>
+                        </div>
+                        <div class="friend-chip" onclick="toggleFriend(this)">
+                            <img src="https://i.pravatar.cc/150?img=5" alt="Sarah">
+                            <span>Sarah</span>
+                        </div>
+                        <div class="friend-chip" onclick="toggleFriend(this)">
+                            <img src="https://i.pravatar.cc/150?img=8" alt="Mike">
+                            <span>Mike</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <span class="label">BUDGET PER PERSON</span>
+                    <div class="budget-control">
+                        <span style="font-size:0.9rem; color:#666;">$0</span>
+                        <input type="range" min="10" max="200" value="50" oninput="document.getElementById('budgetVal').innerText = '$' + this.value">
+                        <span id="budgetVal" class="budget-display">$50</span>
+                    </div>
+                </div>
+
+                <button class="gen-btn" onclick="generatePlan()">
+                    <i class="fas fa-magic"></i> AI Generate Plan
+                </button>
+            </div>
+
+            <div id="itineraryResult">
+                <h3 style="margin-bottom: 20px;">🎉 Proposed Plan (Total: $185)</h3>
+                
+                <div class="timeline-item">
+                    <div class="time-icon" style="color: #F59E0B;"><i class="fas fa-taxi"></i></div>
+                    <div class="plan-details">
+                        <div class="plan-price">$15</div>
+                        <h4>Uber XL to City Mall</h4>
+                        <p style="font-size:0.8rem; color:#888;">Pickup at Main Gate • 4:00 PM</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="time-icon" style="color: #EC4899;"><i class="fas fa-film"></i></div>
+                    <div class="plan-details">
+                        <div class="plan-price">$60</div>
+                        <h4>IMAX: Dune Part 2</h4>
+                        <p style="font-size:0.8rem; color:#888;">PVR Cinemas • 5:15 PM</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="time-icon" style="color: #10B981;"><i class="fas fa-utensils"></i></div>
+                    <div class="plan-details">
+                        <div class="plan-price">$90</div>
+                        <h4>Dinner at Nando's</h4>
+                        <p style="font-size:0.8rem; color:#888;">Table for 4 • 8:30 PM</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="time-icon" style="color: #3B82F6;"><i class="fas fa-car"></i></div>
+                    <div class="plan-details">
+                        <div class="plan-price">$20</div>
+                        <h4>Ride Back to Campus</h4>
+                        <p style="font-size:0.8rem; color:#888;">Drop at Hostel • 10:00 PM</p>
+                    </div>
+                </div>
+
+                <button class="gen-btn" style="background: #10B981; margin-top:10px;">
+                    <i class="fas fa-check-circle"></i> Confirm & Book
+                </button>
+            </div>
+        </div>
+
+        <div id="carpoolSection" class="section-carpool">
+            
+            <div class="input-group" style="background:#222; padding:15px; border-radius:12px; margin-bottom:25px;">
+                <span class="label">WHERE IS HOME?</span>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" placeholder="e.g. Delhi, Jaipur..." style="flex:1; padding:10px; background:#111; border:1px solid #444; color:white; border-radius:8px;">
+                    <button style="padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer;">Search</button>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom:15px; color:#888;">Active Groups Near You</h4>
+
+            <div class="radar-card">
+                <div class="dest-row">
+                    <div class="route">Campus <i class="fas fa-arrow-right" style="font-size:0.8rem; color:#666;"></i> Delhi</div>
+                    <div style="font-weight:bold; color:var(--success);">$25 / person</div>
+                </div>
+                <div style="font-size:0.85rem; color:#ccc; margin-bottom:10px;">
+                    Leaving Friday, 5:00 PM • Innova Crysta
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="seat-info">
+                        Seats: 
+                        <span class="seat-dot filled"></span>
+                        <span class="seat-dot filled"></span>
+                        <span class="seat-dot filled"></span>
+                        <span class="seat-dot" style="border:1px solid #666;"></span>
+                        (1 Left)
+                    </div>
+                    <button class="join-btn">Request to Join</button>
+                </div>
+            </div>
+
+            <div class="radar-card" style="border-left: 4px solid #EC4899;">
+                <div class="dest-row">
+                    <div class="route">Campus <i class="fas fa-arrow-right" style="font-size:0.8rem; color:#666;"></i> Jaipur</div>
+                    <div style="font-weight:bold; color:var(--success);">$15 / person</div>
+                </div>
+                <div style="font-size:0.85rem; color:#ccc; margin-bottom:10px;">
+                    Leaving Saturday, 8:00 AM • Sedan
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="seat-info">
+                        Seats: 
+                        <span class="seat-dot filled"></span>
+                        <span class="seat-dot" style="border:1px solid #666;"></span>
+                        <span class="seat-dot" style="border:1px solid #666;"></span>
+                        (2 Left)
+                    </div>
+                    <button class="join-btn">Request to Join</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function switchMode(mode) {
+            // Switch Buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Switch Content
+            if(mode === 'hangout') {
+                document.getElementById('hangoutSection').style.display = 'block';
+                document.getElementById('carpoolSection').style.display = 'none';
+            } else {
+                document.getElementById('hangoutSection').style.display = 'none';
+                document.getElementById('carpoolSection').style.display = 'block';
+            }
+        }
+
+        function toggleFriend(el) {
+            el.classList.toggle('selected');
+        }
+
+        function generatePlan() {
+            const btn = document.querySelector('.gen-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating Best Route...';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-magic"></i> Regenerate Plan';
+                document.getElementById('itineraryResult').style.display = 'block';
+                // Scroll to result
+                document.getElementById('itineraryResult').scrollIntoView({behavior: 'smooth'});
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

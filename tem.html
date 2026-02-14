@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Display</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            max-width: 350px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+        }
+
+        .card img {
+            width: 100%;
+            height: 450px; /* Fixed height for consistency */
+            object-fit: cover; /* Ensures image fills the box without stretching */
+            border-radius: 8px;
+            display: block;
+            background-color: #ddd; /* Shows a grey box while loading */
+        }
+
+        .caption {
+            margin-top: 15px;
+            color: #444;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="https://loremflickr.com/350/450/bikini,beach" alt="Girl in bikini">
+        <div class="caption">Summer Vibes</div>
+    </div>
+
+</body>
+</html>
